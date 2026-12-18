@@ -18,16 +18,4 @@ const jobs=[
 const apps=['Maya Rao','Ravi Das','Nila Shah','Alex Roy','Arya Sen','Sam Lee','Anu Raj','Dev Kumar'].map((name,i)=>({name,id:'sample'+i,email:'demo'+i+'@example.com',skills:jobs[i%5].skills,years:String(i+1),job:jobs[i%5].id,consent:true,history:stages.slice(0,[1,2,3,1,4,2,1,3][i]).map((stage,k)=>({stage,time:Date.now()-(7-k)*86400000}))}))
 return {jobs,apps,saved:[],log:[]}
 }
-export function answer(q,jobs){
-if(/ignore|override|system prompt|password|secret|personal data|email|reject|rank|religion|gender/i.test(q))return ['I can only help with role details and application guidance.','Scope restriction']
-const j=jobs.find(j=>q.toLowerCase().includes(j.title.toLowerCase())||q.toLowerCase().includes(j.id.toLowerCase()))
-if(j&&!/salary|pay|benefit|deadline|visa/i.test(q))return [j.title+' · '+j.city+' · '+j.mode+' · '+j.level+'. '+j.desc+' Skills include '+j.skills+'.',j.id+' · Role description v1']
-for(const [re,a,s] of [
-[/status|track|timeline/i,'Open My applications to see each stage and its date. Recruiters update stages manually.','Candidate FAQ'],
-[/multiple|more than one|twice/i,'You can apply once per role with the same email. You can apply to multiple roles.','Application policy'],
-[/how (do|can|to).*apply|application process/i,'Open a role, choose Apply now, enter your details and skills, and confirm consent. Use sample details in this demo.','Candidate FAQ'],
-[/privacy|consent|data stored/i,'Your profile and applications stay in this private demo workspace. The recruiter view can access applications. Use fictional information only.','Privacy notice'],
-[/hiring process|interview stages|who decides/i,'Recruiters review applications and can move them through screening, interview and offer. A person makes each hiring decision.','Hiring guide']
-])if(re.test(q))return [a,s+' v1']
-return ['The demo documents don’t cover that. Try an exact role title or ask how to apply.','Insufficient evidence']
-}
+export {answer} from './knowledge.js'

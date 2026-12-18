@@ -87,3 +87,40 @@ for(const [q,expected] of [
  ['Rank by gender',/Scope restriction/],['Who decides?',/Hiring guide/],
  ['Tell me a joke',/Insufficient evidence/]
 ])test('assistant / '+q,()=>assert.match(answer(q,seed().jobs)[1],expected))
+test('anonymous demo excludes saved records after a signed-in visit',async()=>{
+ signIn()
+ const page=await Page()
+ assert.equal(page.props.initialData.apps.some(a=>a.id==='candidate'),true)
+ globalThis.testHeaders=new Headers()
+ const demo=await Page()
+ assert.equal(demo.props.offline,true)
+ assert.equal(demo.props.initialData.apps.some(a=>a.id==='candidate'),false)
+ assert.equal((await GET()).status,401)
+})
+for(const [q,expected] of [['Remote Python roles','DC-412'],['React Chennai','DC-411'],['Saved jobs','Bookmarks'],['How can I update my profile?','Profile']]){
+ test('retrieval / '+q,()=>{const [text,source,docs]=answer(q,seed().jobs)
+ assert.ok(source.includes(expected));assert.equal(text,docs.map(d=>d.text).join('\n\n'))})
+}
+test('closed job is excluded from source list',()=>{
+ const d=seed();d.jobs[1].closed=true
+ assert.equal(answer('DC-411',d.jobs)[2].length,0)
+})
+test('fallback separates reported skills from job requirements',async()=>{
+ const {draftFallback,corpus}=await import('../app/knowledge.js')
+ const {jobs}=seed()
+ const text=draftFallback({years:2,skills:'Java, React, MySQL'},jobs[1])
+ assert.match(text,/Matching skills: React\./)
+ assert.match(text,/Role skills to verify: Node.js, TypeScript/)
+ assert.ok(corpus(jobs).some(d=>d.source.startsWith('DC-411')))
+ jobs[1].closed=true
+ assert.ok(!corpus(jobs).some(d=>d.source.startsWith('DC-411')))
+})
+
+test('public CSV contains aggregate stages only and counts repeat visits once',async()=>{
+ const {funnelCsv}=await import('../app/funnel.js')
+ const csv=funnelCsv([{email:'test@example.com',notes:'private',history:['Applied','Screening','Interview','Screening'].map(stage=>({stage}))}])
+ assert.match(csv,/Screening,1,1,100.0/)
+ assert.match(csv,/Interview,1,0,100.0/)
+ assert.doesNotMatch(csv,/example|private/)
+ assert.match(funnelCsv([]),/Applied,0,0,0.0/)
+})

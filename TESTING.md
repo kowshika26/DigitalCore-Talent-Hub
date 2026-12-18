@@ -6,7 +6,8 @@ Cloud terminal, Linux, Node 24.24.0. The VS Code tasks use the same npm scripts.
 | --- | --- |
 | ESLint | Passed |
 | TypeScript no-emit | Passed |
-| Node regression suite | 25 passed, 0 failed, 0 skipped |
+| Node regression suite | 33 passed, 0 failed, 0 skipped |
+| FastAPI service tests with simulated model responses | 13 passed |
 | Vinext production build | Passed |
 | Local Wrangler D1 migration | Passed |
 
@@ -42,3 +43,13 @@ The suite does not certify a particular Android device, VS Code installation, pr
 - assistant / Rank by gender
 - assistant / Who decides?
 - assistant / Tell me a joke
+- anonymous demo excludes saved records after a signed-in visit
+- Retrieval by role skills and location, saved jobs, profile editing and exclusion of closed roles
+- FastAPI quote verification, unsupported output, insufficient evidence, instruction filtering, offline fallback, draft validation and origin restriction
+
+The test environment had no live Ollama runtime. Windows startup and live generation require local confirmation.
+
+## Update checks
+
+The updated tests include the Java, React and MySQL example, false model summary rejection, vector ranking, caching, offline behavior, normalization, stage count de-duplication and CSV output. Ollama responses are simulated. Confirm live embeddings and the Windows launcher on your own device.
+- Browser CSV stage counts, repeat visits, empty data and privacy checks.
