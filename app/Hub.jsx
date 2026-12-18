@@ -1,7 +1,7 @@
 'use client'
-import {useState as state,useEffect,useRef} from 'react'
-import {Cloud,CodeXml,Database,ShieldCheck,Layers,Search,MapPin,Bookmark,BriefcaseBusiness,Building2,SlidersHorizontal,ChevronDown,ChevronRight,ChevronLeft,Sparkles,X,UserRound,Clock3,Plus,Check,ChartNoAxesColumn} from 'lucide-react'
-import {seed,answer,categories,modes,levels,stages} from './data'
+import {useState,useEffect,useRef} from 'react'
+import {Cloud,CodeXml,Database,ShieldCheck,Layers,Search,MapPin,Bookmark,BriefcaseBusiness,Building2,SlidersHorizontal,ChevronDown,ChevronRight,ChevronLeft,Sparkles,X,UserRound,Plus,Check,ChartNoAxesColumn} from 'lucide-react'
+import {answer,categories,modes,levels,stages} from './data'
 const icons=[Cloud,CodeXml,Database,ShieldCheck,Layers],nav=['Explore jobs','Saved jobs','My applications','Recruiter portal']
 const date=t=>new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})
 function age(t){let n=Math.max(0,Math.floor((Date.now()-t)/3600000));return !n?'Just now':n<24?n+'h ago':Math.floor(n/24)+'d ago'}
@@ -9,24 +9,30 @@ function Select({items,val,set,label}){return <span className="select"><select a
 function Field({name,label,value='',options,type='text',required=true}){return <label>{label}{options?<select name={name} defaultValue={value}>{options.map(x=><option key={x}>{x}</option>)}</select>:type==='area'?<textarea required={required} maxLength={2900} name={name} defaultValue={value}/>:<input required={required} name={name} pattern={type==='text'?' .*'.trim().replace('.*','.*\\S.*'):undefined} type={type} min="0" max="70" defaultValue={value} maxLength={150}/>}</label>}
 function Tile({job}){let i=categories.indexOf(job.cat),Icon=icons[i];return <span className={'tile t'+i}><Icon size={29}/></span>}
 function Meta({j}){return <div className="meta"><span><MapPin/>{j.city}</span><span><Building2/>{j.mode}</span><span><BriefcaseBusiness/>Full-time</span><span><ChartNoAxesColumn/>{j.level}</span></div>}
+const eventTime=()=>Date.now()
 const stage=a=>a.history.at(-1).stage
 export default function Home({initialData,revision,offline}){
-const [local,L]=state(offline),[temporary,Z]=state(false)
+const [local,L]=useState(offline),[temporary,Z]=useState(false)
 const key="digitalcore.demo.v2"
 
-const [db,D]=state(initialData),[rev,R]=state(revision),[busy,B]=state(false),[error,E]=state(''),[tab,T]=state(0),[modal,M]=state(''),[job,J]=state(null),[app,A]=state(null),[q,Q]=state(''),[city,C]=state('All locations'),[filters,F]=state([]),[sort,S]=state('Newest first'),[page,P]=state(0),[mobile,H]=state(false),[sub,U]=state('Pipeline'),[skill,K]=state(''),[step,V]=state('All stages'),[role,W]=state('All roles'),[chat,G]=state([]),[draft,Y]=state(''),[notice,N]=state('')
+const [db,D]=useState(initialData),[rev,R]=useState(revision),[busy,B]=useState(false),[error,E]=useState(''),[tab,T]=useState(0),[modal,M]=useState(''),[job,J]=useState(null),[app,A]=useState(null),[q,Q]=useState(''),[city,C]=useState('All locations'),[filters,F]=useState([]),[sort,S]=useState('Newest first'),[page,P]=useState(0),[mobile,H]=useState(false),[sub,U]=useState('Pipeline'),[skill,K]=useState(''),[step,V]=useState('All stages'),[role,W]=useState('All roles'),[chat,G]=useState([]),[draft,Y]=useState(''),[notice,N]=useState('')
 const dialog=useRef(),list=useRef()
 useEffect(()=>{
+ let active=true
+ queueMicrotask(()=>{
+ if(!active)return
  try{
  const cached=JSON.parse(localStorage.getItem(key)||'null')
  if(cached?.jobs && cached?.apps && cached?.saved && cached?.log){D(cached);L(true)}
  }catch{if(offline)Z(true)}
+ })
+ return ()=>{active=false}
 },[offline])
 useEffect(()=>{if(modal)dialog.current?.showModal();else dialog.current?.close()},[modal])
 async function save(data,event,msg='Saved'){
  if(busy)return false
  B(true);E('')
- const next={...db,...data,log:[date(Date.now())+' · '+event,...db.log].slice(0,500)}
+ const next={...db,...data,log:[date(eventTime())+' · '+event,...db.log].slice(0,500)}
  try{
  let device=local
  if(!device){
@@ -55,7 +61,7 @@ results.sort((a,b)=>sort==='Newest first'?b.time-a.time:sort==='Oldest first'?a.
 function details(j){J(j);M('Role details')}
 function bookmark(j){const has=saved.includes(j.id);save({saved:has?saved.filter(s=>s!==j.id):[...saved,j.id]},(has?'Unsaved ':'Saved ')+j.id,'');if(has)P(0)}
 async function submit(e){
- e.preventDefault();const form=e.currentTarget,x=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()])),id=crypto.randomUUID(),time=Date.now()
+ e.preventDefault();const form=e.currentTarget,x=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()])),id=crypto.randomUUID(),time=eventTime()
  if(modal==='Career assistant'){ask(x.question);form.reset();return}
  if(modal==='My profile'){await save({profile:x},'Profile consent recorded','Profile saved');return}
  if(modal==='Apply now'){
